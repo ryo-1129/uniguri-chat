@@ -1,0 +1,16 @@
+{
+  "name": "uniguri-chat-backend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch server.js",
+    "start": "node server.js",
+    "test": "node --test test/DebugChatMessageMapper.test.js test/DebugChatSessionManager.test.js test/DebugTokenUsage.test.js test/Logger.test.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {}
+}

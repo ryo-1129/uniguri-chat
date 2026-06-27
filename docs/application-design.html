@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Uniguri Chat - Application Design</title>
+    <link rel="stylesheet" href="./docs.css" />
+  </head>
+  <body>
+    <header class="page-header">
+      <p class="eyebrow">Uniguri Chat</p>
+      <h1>Application Design</h1>
+      <p>
+        Uniguri Chat は React frontend、Node.js backend、Codex app-server
+        を WebSocket でつなぐ開発用チャット UI です。このドキュメントは、
+        人間が機能境界とデータの流れを追えることを目的にしています。
+      </p>
+    </header>
+
+    <main>
+      <section>
+        <h2>読む順番</h2>
+        <div class="link-grid">
+          <a href="./frontend.html">
+            <strong>Frontend</strong>
+            <span>画面、状態管理、Codex 接続 hook、表示モデル</span>
+          </a>
+          <a href="./backend.html">
+            <strong>Backend</strong>
+            <span>HTTP health check、WebSocket upgrade、Codex proxy</span>
+          </a>
+          <a href="./data-flow.html">
+            <strong>Data Flow</strong>
+            <span>起動、thread 作成、turn 実行、通知反映の流れ</span>
+          </a>
+        </div>
+      </section>
+
+      <section>
+        <h2>境界の概要</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>領域</th>
+              <th>責務</th>
+              <th>主なファイル</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Frontend UI</td>
+              <td>画面構成、入力、thread 選択、token と activity の表示</td>
+              <td><code>frontend/src/App.jsx</code></td>
+            </tr>
+            <tr>
+              <td>Frontend session</td>
+              <td>socket lifecycle、thread 作成、turn 開始と停止</td>
+              <td><code>frontend/src/lib/useCodexChatSession.js</code></td>
+            </tr>
+            <tr>
+              <td>Frontend state</td>
+              <td>Codex notification を UI state に反映</td>
+              <td><code>frontend/src/lib/codexState.js</code></td>
+            </tr>
+            <tr>
+              <td>Frontend transport</td>
+              <td>JSON-RPC over WebSocket の request/response 管理</td>
+              <td><code>chatSocket.js</code>, <code>jsonRpcSocket.js</code></td>
+            </tr>
+            <tr>
+              <td>Backend proxy</td>
+              <td>browser から Codex app-server への WebSocket 中継</td>
+              <td><code>backend/src/CodexProxyGateway.js</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section>
+        <h2>疎結合化の方針</h2>
+        <p>
+          UI は直接 WebSocket の細部を扱わず、<code>useCodexChatSession</code>
+          経由で「thread を作る」「message を送る」「turn を止める」という
+          操作だけを呼びます。Codex の JSON-RPC 仕様は
+          <code>chatProtocol.js</code> と <code>codexState.js</code> に閉じ込めます。
+        </p>
+        <p>
+          backend は HTTP server の組み立て、WebSocket upgrade routing、
+          Codex proxy を分けています。実アプリの主要導線は
+          <code>/codex</code> proxy です。mock chat session は runtime には置かず、
+          backend test support の中でだけ使います。
+        </p>
+      </section>
+    </main>
+  </body>
+</html>

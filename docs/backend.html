@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Uniguri Chat - Backend</title>
+    <link rel="stylesheet" href="./docs.css" />
+  </head>
+  <body>
+    <header class="page-header">
+      <p class="eyebrow"><a href="./application-design.html">Application Design</a></p>
+      <h1>Backend</h1>
+      <p>
+        Backend は React frontend と Codex app-server の間に入り、
+        health check と WebSocket upgrade routing を提供します。
+      </p>
+    </header>
+
+    <main>
+      <section>
+        <h2>主要ファイル</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>ファイル</th>
+              <th>責務</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>backend/server.js</code></td>
+              <td>Express、HTTP server、logger、gateway の組み立て。</td>
+            </tr>
+            <tr>
+              <td><code>backend/src/WebClientGateway.js</code></td>
+              <td><code>/codex</code> の WebSocket route 登録。</td>
+            </tr>
+            <tr>
+              <td><code>backend/src/WebSocketUpgradeRouter.js</code></td>
+              <td>HTTP upgrade request の pathname に応じた handler 呼び分け。</td>
+            </tr>
+            <tr>
+              <td><code>backend/src/CodexProxyGateway.js</code></td>
+              <td><code>/codex</code> を Codex app-server の WebSocket に中継。</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section>
+        <h2>Runtime route</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>path</th>
+              <th>用途</th>
+              <th>備考</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>GET /health</code></td>
+              <td>backend の起動確認。</td>
+              <td>JSON で <code>ok: true</code> を返します。</td>
+            </tr>
+            <tr>
+              <td><code>WS /codex</code></td>
+              <td>frontend から Codex app-server への主要導線。</td>
+              <td><code>CODEX_APP_SERVER_WS</code> で upstream を変更できます。</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section>
+        <h2>変更時の目安</h2>
+        <p>
+          Codex app-server への中継動作を変える場合は
+          <code>CodexProxyGateway.js</code> を見ます。WebSocket path を増やす場合は
+          <code>WebClientGateway.js</code> と <code>WebSocketUpgradeRouter.js</code>
+          を見ます。mock chat session や token usage の検証 helper は runtime ではなく
+          <code>backend/test/support</code> 配下に置いています。
+        </p>
+      </section>
+    </main>
+  </body>
+</html>

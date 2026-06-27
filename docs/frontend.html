@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Uniguri Chat - Frontend</title>
+    <link rel="stylesheet" href="./docs.css" />
+  </head>
+  <body>
+    <header class="page-header">
+      <p class="eyebrow"><a href="./application-design.html">Application Design</a></p>
+      <h1>Frontend</h1>
+      <p>
+        Frontend は「画面」「Codex session 操作」「JSON-RPC transport」
+        「Codex event から UI state への変換」に分かれています。
+      </p>
+    </header>
+
+    <main>
+      <section>
+        <h2>主要ファイル</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>ファイル</th>
+              <th>責務</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>frontend/src/App.jsx</code></td>
+              <td>画面レイアウト、表示用の派生値、ユーザーイベントの接続。</td>
+            </tr>
+            <tr>
+              <td><code>frontend/src/lib/useCodexChatSession.js</code></td>
+              <td>socket 接続、初期化、thread 作成、turn 開始と停止。</td>
+            </tr>
+            <tr>
+              <td><code>frontend/src/lib/chatSocket.js</code></td>
+              <td>Codex app-server 向けの high-level client API。</td>
+            </tr>
+            <tr>
+              <td><code>frontend/src/lib/jsonRpcSocket.js</code></td>
+              <td>WebSocket 上の JSON-RPC request/response と notification の分類。</td>
+            </tr>
+            <tr>
+              <td><code>frontend/src/lib/chatProtocol.js</code></td>
+              <td>Codex app-server に送る JSON-RPC message の生成。</td>
+            </tr>
+            <tr>
+              <td><code>frontend/src/lib/codexState.js</code></td>
+              <td>Codex notification を thread、message、token usage に反映。</td>
+            </tr>
+            <tr>
+              <td><code>frontend/src/lib/threadModel.js</code></td>
+              <td>thread 表示モデル、usage 正規化、graph layout。</td>
+            </tr>
+            <tr>
+              <td><code>frontend/src/lib/messageGroups.js</code></td>
+              <td>chat message を表示時刻単位にまとめる。</td>
+            </tr>
+            <tr>
+              <td><code>frontend/src/lib/codexSessionConfig.js</code></td>
+              <td>Codex thread/start の既定値と base instructions。</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section>
+        <h2>UI から見た操作</h2>
+        <ol>
+          <li><code>App.jsx</code> が <code>useCodexChatSession()</code> を呼びます。</li>
+          <li>hook が socket を開き、<code>initialize</code> と <code>thread/start</code> を送ります。</li>
+          <li>ユーザーが送信すると、hook が optimistic に user message を state へ追加します。</li>
+          <li><code>chatSocket.sendUserMessage</code> が <code>turn/start</code> request を送ります。</li>
+          <li>Codex notification は reducer に入り、assistant delta、thread status、token usage を更新します。</li>
+        </ol>
+      </section>
+
+      <section>
+        <h2>変更時の目安</h2>
+        <p>
+          画面上の見た目だけを変える場合は <code>App.jsx</code> と
+          <code>styles.css</code> を見ます。Codex の request 形式を変える場合は
+          <code>chatProtocol.js</code>、通知の解釈を変える場合は
+          <code>codexState.js</code> を見ます。
+        </p>
+      </section>
+    </main>
+  </body>
+</html>

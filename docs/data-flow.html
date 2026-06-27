@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Uniguri Chat - Data Flow</title>
+    <link rel="stylesheet" href="./docs.css" />
+  </head>
+  <body>
+    <header class="page-header">
+      <p class="eyebrow"><a href="./application-design.html">Application Design</a></p>
+      <h1>Data Flow</h1>
+      <p>
+        このページは、ユーザー操作が Codex app-server に届き、
+        notification として画面に戻るまでの流れをまとめています。
+      </p>
+    </header>
+
+    <main>
+      <section>
+        <h2>起動と初期化</h2>
+        <ol>
+          <li>frontend が <code>ws://localhost:8787/codex</code> に接続します。</li>
+          <li>backend の <code>CodexProxyGateway</code> が upstream の Codex app-server に接続します。</li>
+          <li><code>chatSocket</code> が <code>initialize</code> request を送ります。</li>
+          <li>初期化完了後、<code>thread/start</code> を送り、既定の親 thread を作ります。</li>
+          <li><code>session/ready</code> action により UI が ready 状態になります。</li>
+        </ol>
+      </section>
+
+      <section>
+        <h2>message 送信</h2>
+        <ol>
+          <li>ユーザーが composer から text を送信します。</li>
+          <li><code>useCodexChatSession.submitMessage</code> が user message を state に追加します。</li>
+          <li><code>chatSocket.sendUserMessage</code> が <code>turn/start</code> request を送ります。</li>
+          <li>Codex app-server から <code>item/agentMessage/delta</code> などの notification が返ります。</li>
+          <li><code>codexState.applyCodexMessage</code> が message、thread、usage を更新します。</li>
+        </ol>
+      </section>
+
+      <section>
+        <h2>sub-agent と token usage</h2>
+        <p>
+          Codex から sub-agent の thread や token usage が通知されると、
+          frontend は親 thread との関係を <code>parentThreadId</code> で保持します。
+          その後 <code>threadModel.getThreadFamily</code> と
+          <code>buildThreadGraph</code> が、Thread Monitor 用の表示データを作ります。
+        </p>
+      </section>
+
+      <section>
+        <h2>停止</h2>
+        <p>
+          Stop ボタンは active な thread に対して <code>turn/interrupt</code> を送ります。
+          Codex app-server が <code>turn/aborted</code> または
+          <code>turn/completed</code> を返すと、reducer が送信中状態を解除します。
+        </p>
+      </section>
+    </main>
+  </body>
+</html>
